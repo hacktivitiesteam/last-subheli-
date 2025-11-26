@@ -107,3 +107,4 @@ Layihənin hazırlanması zamanı müasir və effektiv veb texnologiyalardan ist
 # herseyibitiremreensonfunklar
 # yeni-super-muper
 # last-subheli-
+# last-subheli-
