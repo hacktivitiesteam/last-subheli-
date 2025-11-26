@@ -14,7 +14,6 @@ import { addFeedback } from '@/lib/firebase-actions';
 import { Loader2, Headset } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import { useAnimation } from '../app/animation-provider';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 type Lang = 'az' | 'en' | 'ru';
 
@@ -93,12 +92,11 @@ const createFormSchema = (lang: Lang) => z.object({
 
 interface ContactUsProps {
   lang: Lang;
-  translations: any;
 }
 
-export default function ContactUs({ lang, translations }: ContactUsProps) {
+export default function ContactUs({ lang }: ContactUsProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const t = translations;
+  const t = translations[lang];
   const formSchema = createFormSchema(lang);
   const { triggerAnimation } = useAnimation();
   
@@ -145,23 +143,14 @@ export default function ContactUs({ lang, translations }: ContactUsProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DialogTrigger asChild>
-              <Button variant="ghost" size="icon" onClick={handleTriggerClick}>
-                  <Headset className="h-5 w-5" />
-              </Button>
-            </DialogTrigger>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>{t.contact_us}</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label={t.contact} onClick={handleTriggerClick}>
+            <Headset className="h-6 w-6" />
+        </Button>
+      </DialogTrigger>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>{t.contact_us}</DialogTitle>
+          <DialogTitle>{t.contact}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
@@ -171,9 +160,9 @@ export default function ContactUs({ lang, translations }: ContactUsProps) {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{translations.name}</FormLabel>
+                    <FormLabel>{t.name}</FormLabel>
                     <FormControl>
-                      <Input placeholder={translations.namePlaceholder} {...field} />
+                      <Input placeholder={t.namePlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -184,9 +173,9 @@ export default function ContactUs({ lang, translations }: ContactUsProps) {
                 name="surname"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{translations.surname}</FormLabel>
+                    <FormLabel>{t.surname}</FormLabel>
                     <FormControl>
-                      <Input placeholder={translations.surnamePlaceholder} {...field} />
+                      <Input placeholder={t.surnamePlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -211,9 +200,9 @@ export default function ContactUs({ lang, translations }: ContactUsProps) {
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{translations.suggestions}</FormLabel>
+                  <FormLabel>{t.suggestions}</FormLabel>
                   <FormControl>
-                    <Textarea rows={5} placeholder={translations.messagePlaceholder} {...field} />
+                    <Textarea rows={5} placeholder={t.messagePlaceholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -222,12 +211,12 @@ export default function ContactUs({ lang, translations }: ContactUsProps) {
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="secondary">
-                  {translations.cancel}
+                  {t.cancel}
                 </Button>
               </DialogClose>
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {translations.send}
+                {t.send}
               </Button>
             </DialogFooter>
           </form>
