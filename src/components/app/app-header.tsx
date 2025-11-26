@@ -1,31 +1,24 @@
 import Link from 'next/link';
 import { Button } from '../ui/button';
-import { Globe, Languages, Check, ChevronDown, Headset, Ear, PenSquare, Moon, Sun, Laptop } from 'lucide-react';
+import { Globe, Languages, Check, ChevronDown, Headset, Ear, PenSquare } from 'lucide-react';
 import ContactUs from './contact-us';
+import { ThemeToggle } from './theme-toggle';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { cn } from '@/lib/utils';
 import { useAnimation } from '../app/animation-provider';
 import React from 'react';
 import { useReadingMode } from './reading-mode-provider';
-import { useRouter } from 'next/navigation';
-import { useTheme } from 'next-themes';
-
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 interface LanguageSwitcherProps {
   currentLang: 'az' | 'en' | 'ru';
   setLang: (lang: 'az' | 'en' | 'ru') => void;
-  translations: any;
+  tooltipText: string;
 }
 
 const languages = [
@@ -35,7 +28,7 @@ const languages = [
 ] as const;
 
 
-const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ currentLang, setLang, translations }) => {
+const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ currentLang, setLang, tooltipText }) => {
   const { triggerAnimation } = useAnimation();
   const selectedLanguage = languages.find(l => l.code === currentLang);
 
@@ -48,38 +41,39 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ currentLang, setLan
   }
 
   return (
-     <TooltipProvider>
-        <Tooltip>
-            <TooltipTrigger asChild>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost">
-                            {selectedLanguage && <span className="mr-2">{selectedLanguage.flag}</span>}
-                            {selectedLanguage?.name}
-                            <ChevronDown className="ml-1 h-4 w-4 opacity-70" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        {languages.map((lang) => (
-                        <DropdownMenuItem key={lang.code} onSelect={(e) => handleLanguageChange(e, lang.code)}>
-                            <span className={cn("flex w-full items-center justify-between", currentLang === lang.code && "font-bold")}>
-                                <span>{lang.flag} {lang.name === 'AZ' ? 'Azərbaycanca' : lang.name === 'EN' ? 'English' : 'Русский'}</span>
-                                {currentLang === lang.code && <Check className="h-4 w-4" />}
-                            </span>
-                        </DropdownMenuItem>
-                        ))}
-                </DropdownMenuContent>
-                </DropdownMenu>
-            </TooltipTrigger>
-            <TooltipContent>
-                <p>{translations.change_language}</p>
-            </TooltipContent>
-        </Tooltip>
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                  <Button variant="ghost">
+                      {selectedLanguage && <span className="mr-2">{selectedLanguage.flag}</span>}
+                      {selectedLanguage?.name}
+                      <ChevronDown className="ml-1 h-4 w-4 opacity-70" />
+                      <span className="sr-only">Dili dəyişdir</span>
+                  </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                  {languages.map((lang) => (
+                  <DropdownMenuItem key={lang.code} onSelect={(e) => handleLanguageChange(e, lang.code)}>
+                      <span className={cn("flex w-full items-center justify-between", currentLang === lang.code && "font-bold")}>
+                          <span>{lang.flag} {lang.name === 'AZ' ? 'Azərbaycanca' : lang.name === 'EN' ? 'English' : 'Русский'}</span>
+                          {currentLang === lang.code && <Check className="h-4 w-4" />}
+                      </span>
+                  </DropdownMenuItem>
+                  ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </TooltipTrigger>
+        <TooltipContent>
+            <p>{tooltipText}</p>
+        </TooltipContent>
+      </Tooltip>
     </TooltipProvider>
   );
 };
 
-const ReadingModeToggle = ({ translations }: { translations: any }) => {
+const ReadingModeToggle = ({tooltipText}: {tooltipText: string}) => {
     const { isReadingMode, toggleReadingMode } = useReadingMode();
     const { triggerAnimation } = useAnimation();
 
@@ -98,77 +92,20 @@ const ReadingModeToggle = ({ translations }: { translations: any }) => {
                     <Button 
                         variant="ghost" 
                         size="icon" 
+                        aria-label="Toggle Reading Mode"
                         onClick={handleClick}
                         className={cn(isReadingMode && 'bg-accent text-accent-foreground')}
                     >
-                        <Ear className="h-5 w-5" />
+                        <Ear className="h-6 w-6" />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>{translations.reading_mode}</p>
+                    <p>{tooltipText}</p>
                 </TooltipContent>
             </Tooltip>
         </TooltipProvider>
     )
 }
-
-function ThemeToggle({ translations }: { translations: any }) {
-  const { setTheme } = useTheme();
-  const { triggerAnimation } = useAnimation();
-
-  const handleThemeChange = (newTheme: string) => {
-    let Icon;
-    
-    if (newTheme === 'light') {
-        Icon = Sun;
-    } else if (newTheme === 'dark') {
-        Icon = Moon;
-    } else { // 'system'
-        Icon = Laptop;
-    }
-    
-    triggerAnimation({
-        icon: Icon,
-        onAnimationEnd: () => setTheme(newTheme)
-    });
-  };
-
-  return (
-    <DropdownMenu>
-        <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                            <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                            <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                            <span className="sr-only">{translations.toggle_theme}</span>
-                        </Button>
-                    </DropdownMenuTrigger>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>{translations.toggle_theme}</p>
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => handleThemeChange('light')}>
-          <Sun className="mr-2 h-4 w-4" />
-          <span>{translations.light}</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleThemeChange('dark')}>
-          <Moon className="mr-2 h-4 w-4" />
-          <span>{translations.dark}</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleThemeChange('system')}>
-          <Laptop className="mr-2 h-4 w-4" />
-          <span>{translations.system}</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
 
 interface AppHeaderProps {
     isAdmin?: boolean;
@@ -176,52 +113,33 @@ interface AppHeaderProps {
     setLang?: (lang: 'az' | 'en' | 'ru') => void;
 }
 
-const AppHeader = ({ isAdmin = false, lang, setLang }: AppHeaderProps) => {
-  const router = useRouter();
-  const { triggerAnimation } = useAnimation();
-
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-      e.preventDefault();
-      triggerAnimation({ icon: PenSquare, onAnimationEnd: () => router.push(href) });
-  };
-  
-    const t = (lang: 'az' | 'en' | 'ru' = 'az') => ({
-      az: {
-        user_panel: 'İstifadəçi Paneli',
-        change_language: 'Dili dəyişdir',
-        contact_us: 'Bizimlə əlaqə',
-        communication_aid: 'Ünsiyyət köməkçisi',
-        reading_mode: 'Oxuma rejimi',
-        toggle_theme: 'Tema seçimi',
-        light: 'İşıqlı',
-        dark: 'Tünd',
-        system: 'Sistem',
-      },
-      en: {
-        user_panel: 'User Panel',
-        change_language: 'Change language',
+const headerTranslations = {
+    az: {
+        change_lang: 'Dili dəyişdir',
+        contact_us: 'Bizimlə Əlaqə',
+        communication_aid: 'Ünsiyyət Köməkçisi',
+        reading_mode: 'Oxuma Modu',
+        theme: 'Tema Rəngi'
+    },
+    en: {
+        change_lang: 'Change Language',
         contact_us: 'Contact Us',
         communication_aid: 'Communication Aid',
         reading_mode: 'Reading Mode',
-        toggle_theme: 'Toggle theme',
-        light: 'Light',
-        dark: 'Dark',
-        system: 'System',
-      },
-      ru: {
-        user_panel: 'Панель пользователя',
-        change_language: 'Сменить язык',
+        theme: 'Theme Color'
+    },
+    ru: {
+        change_lang: 'Изменить язык',
         contact_us: 'Связаться с нами',
         communication_aid: 'Помощник по общению',
         reading_mode: 'Режим чтения',
-        toggle_theme: 'Переключить тему',
-        light: 'Светлая',
-        dark: 'Темная',
-        system: 'Системная',
-      },
-    }[lang]);
-    
-  const translations = t(lang);
+        theme: 'Цвет темы'
+    }
+}
+
+
+const AppHeader = ({ isAdmin = false, lang = 'az', setLang }: AppHeaderProps) => {
+  const t = headerTranslations[lang];
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-sm">
@@ -237,30 +155,30 @@ const AppHeader = ({ isAdmin = false, lang, setLang }: AppHeaderProps) => {
           {isAdmin ? (
              <div className='flex items-center gap-1'>
                 <Link href="/home" passHref>
-                   <Button variant="ghost">{translations.user_panel}</Button>
+                   <Button variant="ghost">İstifadəçi Paneli</Button>
                 </Link>
-                <ThemeToggle translations={translations} />
+                <ThemeToggle tooltipText={t.theme} />
             </div>
           ) : (
             <div className='flex items-center gap-1'>
-                {lang && setLang && <LanguageSwitcher currentLang={lang} setLang={setLang} translations={translations} />}
-                {lang && <ContactUs lang={lang} translations={translations} />}
+                {lang && setLang && <LanguageSwitcher currentLang={lang} setLang={setLang} tooltipText={t.change_lang} />}
+                <ContactUs />
                 <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" onClick={(e) => { e.preventDefault(); router.push('/communication-aid'); }}>
-                            <a href="/communication-aid">
-                                <PenSquare className="h-5 w-5" />
-                            </a>
-                        </Button>
-                    </TooltipTrigger>
-                     <TooltipContent>
-                        <p>{translations.communication_aid}</p>
-                    </TooltipContent>
-                  </Tooltip>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button asChild variant="ghost" size="icon" aria-label="Communication Aid">
+                                <Link href="/communication-aid">
+                                    <PenSquare className="h-6 w-6" />
+                                </Link>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{t.communication_aid}</p>
+                        </TooltipContent>
+                    </Tooltip>
                 </TooltipProvider>
-                <ReadingModeToggle translations={translations} />
-                <ThemeToggle translations={translations} />
+                <ReadingModeToggle tooltipText={t.reading_mode} />
+                <ThemeToggle tooltipText={t.theme} />
             </div>
           )}
         </nav>
